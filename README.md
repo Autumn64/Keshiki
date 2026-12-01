@@ -13,25 +13,22 @@ Si te gusta mi proyecto, ¡por favor no olvides hacer clic en el botón de estre
 [![GitHub licencia](https://img.shields.io/github/license/Konqi0139/Keshiki?style=flat-square)](https://github.com/Konqi0139/Keshiki)
 [![GitHub último commit](https://img.shields.io/github/last-commit/Konqi0139/Keshiki?style=flat-square)](https://github.com/Konqi0139/Keshiki/commits)
 
-
-
 ---
 
 ## Características 🔥
 
-Existen varias soluciones para lograr tener un video como fondo de pantalla en Linux (como el propio Hidamari o Komorebi). Keshiki ofrece una alternativa ultra-liviana construida sobre scripts nativos, con las siguientes funciones:
+Keshiki es una alternativa liviana en Bash para fondos animados en Linux:
 
-- [x] **100% Bash:** Sin pesados entornos de ejecución, inicio instantáneo y mínimo impacto en el sistema.
-- [x] **Renderizado nativo:** Utiliza `xwinwrap` para incrustar el contenido directamente detrás de tus ventanas e íconos.
-- [x] **Reproducción fluida:** Soporte multiformato delegando la tarea en el potente motor de `mpv`.
-- [x] **Interfaz Gráfica nativa (GUI):** Ventanas de diálogo intuitivas creadas gracias a `yad` para gestionar tus fondos.
-- [x] **Detección de ventanas maximizadas y pantalla completa!** <sup>1</sup>
-- [x] **Control del reproductor en segundo plano:** Comunicación bidireccional mediante sockets IPC. <sup>2</sup>
-- [x] **Extracción automática de miniaturas:** Genera vistas previas de tus videos al agregarlos. <sup>3</sup>
-- [x] **Bandeja del sistema (Systray):** Control total de pausa, reproducción y apagado con solo dos clics desde tu barra de tareas.
+- **100% Bash:** Bajo impacto en el sistema e inicio rápido.
+- **Haikei:** Renderizado nativo detrás de ventanas e íconos con soporte multi-monitor.
+- **mpv & Yad:** Reproducción fluida y GUI intuitiva.
+- **Auto-pausa:** Detección de ventanas maximizadas y pantalla completa con bajo consumo de CPU.
+- **Control CLI & Systray:** Gestión mediante sockets IPC (`keshiki-cli`) y bandeja del sistema.
 
 <sup>**1**</sup> Pausa automáticamente la reproducción del video de fondo al detectar ventanas maximizadas (horizontal + vertical) o juegos en pantalla completa para priorizar los recursos de hardware (Actualmente exclusivo de X11).
+
 <sup>**2**</sup> Utiliza `socat` para enviar comandos limpios a `mpv` (como mutear, pausar o cerrar), evitando matar procesos a la fuerza y previniendo conflictos si estás reproduciendo otro video de forma externa.
+
 <sup>**3**</sup> Utiliza `ffmpeg` o `ffmpegthumbnailer` para extraer fotogramas exactos y `imagemagick` para el reescalado óptimo dentro de la interfaz gráfica.
 
 ---
@@ -59,25 +56,21 @@ sudo ./install.sh
 | `bash` | Intérprete principal del script | Requerido |
 | `yad` | Ventanas de interfaz y menú en barra de tareas | Requerido |
 | `mpv` | Renderizado multimedia fluido | Requerido |
-| `xwinwrap` | Dibujado de video en la Root Window (X11) | Requerido |
+| `haikei` | Dibujado de video en la Root Window (X11) | Requerido |
 | `socat` | Sockets de comunicación IPC con mpv | Requerido |
-| `xdotool` / `wmctrl` | Monitoreo y detección de estado de ventanas | Requerido |
-| `ffmpeg` | Captura de fotogramas para recursos | Requerido |
+| `xdotool` / `wmctrl` | Monitoreo y detección de estado de ventanas | Opcional |
+| `nemo` | Iconos sobre el live wallpaper | Opcional |
+| `ffmpeg` | Captura de fotogramas para las miniaturas | Requerido |
 | `imagemagick` | Tratamiento y redimensión de miniaturas | Requerido |
 
 ---
-### Instalación rápida de `xwinwrap` (Si no está en tus repositorios)
+### Instalación rápida de `haikei` (Si no está en tus repositorios)
 
-Si usás **Arch Linux** o derivados, podés instalarlo directo desde el AUR:
-```bash
-yay -S xwinwrap-mmhobi7-git
-```
-
-Para **Debian / Ubuntu / Linux Mint** (compilación desde el fork recomendado):
+Para **Debian / Ubuntu / Linux Mint** (compilando lo):
 ```bash
 sudo apt install git build-essential libx11-dev libxext-dev libxrender-dev
-git clone https://github.com
-cd xwinwrap && make && sudo make install
+git clone https://github.com/Konqi0139/haikei.git
+cd haikei && make && sudo make install
 ```
 
 > **💡 Nota para soporte de YouTube:** Para agregar enlaces o directos de YouTube, asegurate de tener instalado `yt-dlp` junto con un motor de JavaScript ligero como: `deno`, `quickjs` o `nodejs`.
@@ -106,11 +99,11 @@ sudo ./install.sh --remove
 
 ## ¡Por favor! 🙏
 
-¡La colaboración es más que bienvenida! Hagamos este script cada vez mejor y más optimizado. 
+¡La colaboración es más que bienvenida! Hagamos este projecto cada vez mejor y más optimizado. 
 
 Si encontrás algún error, tenés sugerencias sobre el consumo de recursos o querés proponer una nueva característica, sentite libre de abrir un **Issue** o enviar un **Pull Request** 🤗
 
 ## Contribuidores ✨
 
 * **S.Konqi0139** (Creador y desarrollador principal)
-* **Monstercat Guy Ü** (Arte de iconos / Recursos gráficos)
+* **Monstercat Guy Ü** (Arte del icono)
