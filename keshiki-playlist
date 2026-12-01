@@ -4,44 +4,96 @@
 # Eres libre de modificarlo a tu gusto, solo te pido
 # nombrarme como autor del script
 
-export HERE="$(dirname "$(readlink -f "${0}")")"
-export DIRCONFIG="$HOME/.config/keshiki/"
-export CONFIG="${DIRCONFIG}keshiki.cfg"
+export HERE="$(dirname "$(readlink -f "${0}")")" DIRCONFIG="$HOME/.config/keshiki/" ICON="${HERE}/keshiki.png"
+export CONFIG="${DIRCONFIG}keshiki.cfg" playlist_file="${DIRCONFIG}playlist.txt" sockfile="/tmp/mpv_${USER}.sock"
 [ -f "${CONFIG}" ] && source "${CONFIG}"
 
 list_tmp=$(mktemp /tmp/keshiki_pl.XXXXXX)
-playlist_file="${DIRCONFIG}playlist.txt"
 
-# Construcción limpia en memoria de los wallpapers indexados
-for desk in "${DIRCONFIG}desktops/"*.desktop; do 
-    [ -e "$desk" ] || continue
-    name="${desk##*/}"
-    name="${name%.desktop}"
-    icon=$(awk -F '=' '/^Icon=/{print $2}' "$desk")
+get_media_path(){
+   local desk_name="$1"
+   local desk_file="${DIRCONFIG}desktops/${desk_name}.desktop"
+   [ ! -f "$desk_file" ] && return 1
+
+   awk -F'"' '/^Exec=/{print $2}' "$desk_file"
+}
+
+loop_playlist(){ 
+   mapfile -t items <"$playlist_file"
+   total=${#items[@]}
+   [ "$total" -eq 0 ] && exit 0
+
+   first_media=$(get_media_path "${items[0]}")
+   [ -n "$first_media" ] && "${HERE}/keshiki-start" "$first_media" &
+   sleep 0.39s; index=0
+
+   while ls /run/user/$UID/haikei_*.pid >/dev/null 2>&1; do
+      sleep "${1}"m
     
-    # Comprobar si ya estaba marcado en la playlist existente
-    if grep -qF "$name" "$playlist_file"; then
-        echo "TRUE ${icon} ${name}" >> "$list_tmp"
-    else
-        echo "FALSE ${icon} ${name}" >> "$list_tmp"
-    fi
+      index=$(( (index + 1) % total )) next_media=$(get_media_path "${items[$index]}")
+   
+      if [ -n "$next_media" ]; then
+         for s in /tmp/mpv_*.sock; do
+            [ -S "$s" ] && printf '{ "command": ["loadfile", "%s", "replace"] }\n' "${next_media}" | socat - "$s" >/dev/null 2>&1
+         done
+      fi
+   done
+   exit 139
+}
+
+for desk in "${DIRCONFIG}desktops/"*.desktop; do 
+   [ -e "$desk" ] || continue
+   name="${desk##*/}"
+   name="${name%.desktop}"
+   icon=$(awk -F '=' '/^Icon=/{print $2}' "$desk")
+    
+   if grep -qxF "$name" "$playlist_file" 2>/dev/null; then
+      echo "TRUE" >>"$list_tmp"
+   else
+      echo "FALSE" >>"$list_tmp"
+   fi
+   echo -e "${icon}\n${name}" >>"$list_tmp"
 done
 
 if [ ! -s "$list_tmp" ]; then
-    keshiki --window-icon="$ICON" --center --error --text="No tenés wallpapers agregados para crear una lista."
-    rm -f "$list_tmp"
-    exit 1
+   keshiki --window-icon="$ICON" --center --error --text="No tenés wallpapers agregados para crear una lista."
+   exit 1
 fi
 
+trap "rm -f $list_tmp" INT EXIT TERM
 select=$(keshiki --window-icon="$ICON" --center --list --checklist --width=839 --height=498 \
 --text-align=center --title="Keshiki Playlist Manager" \
---button="Cancelar!gtk-cancel":1 --button="Aceptar!gtk-ok":0 \
+--button="Detener Playlist!gtk-media-stop":2 \
+--button="Cancelar!gtk-cancel":1 \
+--button="Iniciar Playlist!media-playlist-play":0 \
 --column="":CHK --column="Vista previa":IMG --column="Nombre":TXT \
---search-column=3 --separator="|" < "$list_tmp")
+--search-column=3 --separator="|" <"$list_tmp")
+ret=$?
 
-if [ $? -eq 0 ]; then
-    # Filtrar solo los nombres seleccionados y guardarlos
-    echo "$select" | awk -F '|' '{for(i=3;i<=NF;i+=3) print $i}' > "$playlist_file"
+if [ $ret -eq 2 ]; then
+   killall keshiki-playlist 2>/dev/null
+   keshiki --window-icon="$ICON" --center --info --timeout=2 --text="Rotación de playlist detenida."
+   exit 0
 fi
 
-rm -f "$list_tmp"
+if [ $ret -eq 0 ]; then
+   echo "$select" | cut -f3 -d'|' >"$playlist_file"
+   
+   if [ ! -s "$playlist_file" ]; then
+      keshiki --window-icon="$ICON" --center --warning --text="No seleccionaste ningún wallpaper."
+      exit 0
+   fi
+
+   interval=$(keshiki --window-icon="$ICON" --center --scale --width=400 \
+   --title="Intervalo de rotación" \
+   --text="Seleccioná cada cuántos minutos cambiar de fondo:" \
+   --value=15 --min-value=1 --max-value=120 --step=1 \
+   --button="Cancelar!gtk-cancel":1 \
+   --button="Iniciar!gtk-ok":0)
+   if [ $? -eq 0 ] && [[ "$interval" =~ ^[0-9]+$ ]]; then
+      for pid in $(pidof -x "keshiki-playlist"); do
+         [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
+      done
+      loop_playlist "$interval"
+   fi
+fi
