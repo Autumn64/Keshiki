@@ -68,7 +68,7 @@ sudo ./install.sh
 
 Para **Debian / Ubuntu / Linux Mint** (compilando lo):
 ```bash
-sudo apt install git build-essential libx11-dev libxext-dev libxrender-dev
+sudo apt install git build-essential libx11-dev libxext-dev libxrender-dev libxrandr-dev
 git clone https://github.com/Konqi0139/haikei.git
 cd haikei && make && sudo make install
 ```
