@@ -15,16 +15,16 @@ BRed='\e[1;31m' BGreen='\e[1;32m' BYellow='\e[1;33m' BCyan='\e[1;36m'
 PRed='\e[5;01m\e[1;31m' PGreen='\e[5;01m\e[1;32m' PYellow='\e[5;01m\e[1;33m'
 
 if [ "$EUID" -ne 0 ]; then
-    echo -e "\n${BRed}Error:${CReset} Por favor ejecuta este script como root (usa ${BYellow}sudo ./install.sh${CReset}).\n"
-    exit 1
+   echo -e "\n${BRed}Error:${CReset} Por favor ejecuta este script como root (usa ${BYellow}sudo ./install.sh${CReset}).\n"
+   exit 1
 fi
 
 if [[ "$1" == "--remove" ]]; then
-    rm -f "$DESKTOP_FILE" "$BIN_LINK" "$CLI_LINK"
-    rm -rf "$INSTALL_DIR"
-    update-desktop-database /usr/share/applications/ 2>/dev/null
-    echo -e "\n${PYellow}Keshiki ha sido removido exitosamente.${CReset}\n"
-    exit 0
+   rm -f "$DESKTOP_FILE" "$BIN_LINK" "$CLI_LINK"
+   rm -rf "$INSTALL_DIR"
+   update-desktop-database /usr/share/applications/ 2>/dev/null
+   echo -e "\n${PYellow}Keshiki ha sido removido exitosamente.${CReset}\n"
+   exit 0
 fi
 
 tput civis
@@ -44,35 +44,35 @@ opt_dep=(yt-dlp ffmpegthumbnailer xdotool wmctrl)
 missing=0
 
 for prog in "${dep[@]}"; do
-    if command -v "$prog" >/dev/null 2>&1; then
-        echo -e "${PYellow}[*]${CReset} ${BCyan}${prog}${CReset} ${BGreen}Instalado.${CReset}"
-    else
-        echo -e "${PYellow}[*]${CReset} ${BCyan}${prog}${CReset} ${BRed}No está instalado (Requerido).${CReset}"
-        missing=1
-    fi
-    sleep 0.1
+   if which "$prog" >/dev/null; then
+      echo -e "${PYellow}[*]${CReset} ${BCyan}${prog}${CReset} ${BGreen}Instalado.${CReset}"
+   else
+      echo -e "${PYellow}[*]${CReset} ${BCyan}${prog}${CReset} ${BRed}No está instalado (Requerido).${CReset}"
+      missing=1
+   fi
+   sleep 0.1
 done
 
 echo ""
 for prog in "${opt_dep[@]}"; do
-    if command -v "$prog" >/dev/null 2>&1; then
-        echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BGreen}Instalado (Opcional).${CReset}"
-    else
-        echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional para YouTube/miniaturas/escritorio).${CReset}"
-    fi
-    sleep 0.1
+   if which "$prog" >/dev/null; then
+      echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BGreen}Instalado (Opcional).${CReset}"
+   else
+      echo -e "${PYellow}[+]${CReset} ${BCyan}${prog}${CReset} ${BYellow}No instalado (Opcional para YouTube/miniaturas/escritorio).${CReset}"
+   fi
+   sleep 0.1
 done
 
-if command -v yt-dlp >/dev/null 2>&1; then
-    if command -v deno >/dev/null 2>&1 || command -v node >/dev/null 2>&1 || command -v qjs >/dev/null 2>&1; then
-        echo -e "${PYellow}[+]${CReset} ${BCyan}JS Runtime (deno/node/qjs)${CReset} ${BGreen}Instalado (Soporte YouTube completo).${CReset}"
-    else
-        echo -e "${PYellow}[+]${CReset} ${BCyan}JS Runtime (deno/node/qjs)${CReset} ${BYellow}No detectado (Requerido por yt-dlp para YouTube).${CReset}"
-    fi
+if which yt-dlp >/dev/null; then
+   if which deno >/dev/null || which node >/dev/null || which qjs >/dev/null ; then
+      echo -e "${PYellow}[+]${CReset} ${BCyan}JS Runtime (deno/node/qjs)${CReset} ${BGreen}Instalado (Soporte YouTube completo).${CReset}"
+   else
+      echo -e "${PYellow}[+]${CReset} ${BCyan}JS Runtime (deno/node/qjs)${CReset} ${BYellow}No detectado (Requerido por yt-dlp para YouTube).${CReset}"
+   fi
 fi
 
 if [ "$missing" -eq 1 ]; then
-    echo -e "\n${BRed}Aviso:${CReset} Faltan dependencias requeridas. Keshiki podría no funcionar bien hasta que las instales."
+   echo -e "\n${BRed}Aviso:${CReset} Faltan dependencias requeridas. Keshiki podría no funcionar bien hasta que las instales."
 fi
 
 echo -e "\n${BCyan}Continuando con la instalación...${CReset}"
@@ -84,11 +84,11 @@ cp -r "${HERE}/"* "$INSTALL_DIR/" 2>/dev/null
 rm -f "$INSTALL_DIR/install.sh" "$INSTALL_DIR/README.md" "$INSTALL_DIR/LICENSE"
 rm -rf "$INSTALL_DIR/screenshots" "$INSTALL_DIR/.git"
 
-YAD_BIN=$(command -v yad)
+YAD_BIN=$(which yad)
 
 if [ -n "$YAD_BIN" ]; then
-    ln -sf "$YAD_BIN" "$INSTALL_DIR/bin/keshiki"
-    ln -sf "$YAD_BIN" "$INSTALL_DIR/bin/yadsystray"
+   ln -sf "$YAD_BIN" "$INSTALL_DIR/bin/keshiki"
+   ln -sf "$YAD_BIN" "$INSTALL_DIR/bin/yadsystray"
 fi
 
 chmod +x "$INSTALL_DIR/keshiki.bash" "$INSTALL_DIR/keshiki-"* 2>/dev/null
@@ -114,9 +114,9 @@ EOF
 update-desktop-database /usr/share/applications/ 2>/dev/null
 
 if [ -d "$INSTALL_DIR" ] && [ -f "$DESKTOP_FILE" ]; then
-    echo -e "\n${PGreen}Instalación Completa${CReset}"
-    echo -e "Puedes iniciar el programa desde tu menú de aplicaciones o escribiendo ${BCyan}keshiki${CReset} en la terminal.\n"
+   echo -e "\n${PGreen}Instalación Completa${CReset}"
+   echo -e "Puedes iniciar el programa desde tu menú de aplicaciones o escribiendo ${BCyan}keshiki${CReset} en la terminal.\n"
 else
-    echo -e "\n${PRed}Instalación Fallida${CReset}\n"
-    exit 1
+   echo -e "\n${PRed}Instalación Fallida${CReset}\n"
+   exit 1
 fi
