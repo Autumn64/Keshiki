@@ -25,7 +25,7 @@ credits(){
 } 
 export -f credits
 
-keshiki --form --window-icon="$ICON" --image-on-top --image="${HERE}/about-keshiki.png" \
+keshiki --form --window-icon="$ICON" --image="${HERE}/about-keshiki.png" \
 --align=center --borders=5 --selectable-labels --field="<span></span>":LBL --center \
 --field="<span $Color><b><big>Keshiki</big></b></span>":LBL --field="$ver":LBL \
 --field="Keshiki es un gestor de fondos de pantalla animados.":LBL \

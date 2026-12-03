@@ -69,6 +69,6 @@ while read -r scr; do
       haikei -m "$scr" -sp -st -nf -d -s -fdt -o "$opacity" -ap "$sockfile" -p "$pidfile" -- \
       mpv -wid WID --loop ${audio[1]} --no-osd-bar --no-border ${YTDL_FMT:+--ytdl-format="$YTDL_FMT"} \
       --volume=${audio[2]} --no-osc --input-ipc-server="$sockfile" ${YTDL_JS:+"$YTDL_JS"} \
-      --no-resume-playback --input-vo-keyboard=no "$wallpaper"
+      --no-resume-playback --input-vo-keyboard=no --vo=x11 "$wallpaper"
    fi
 done <<<$(xrandr --listmonitors | grep "$find" | sed "s/[:+*]//g" | cut -d' ' -f3)

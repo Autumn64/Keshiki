@@ -34,7 +34,7 @@ else
 fi
 
 keshiki --no-escape "${view[1]}" --center --always-print-result \
---title="Keshiki" --width=970 --height=531 --text-align=center --dialog-sep \
+--title="Keshiki" --width=970 --height=531 --text-align=center \
 --window-icon="$ICON" --buttons-layout=center --icons --monitor \
 --single-click --item-width=39 --read-dir="${DIRCONFIG}desktops" --borders=10 \
 --text="<span font='11' $Color><b><big>${Lan[0]}</big></b></span>" \
